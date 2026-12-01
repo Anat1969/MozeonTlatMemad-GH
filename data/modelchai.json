@@ -45,7 +45,66 @@
     "word": "נבנה במלואו",
     "note": "המנוע בונה אותו במלואו, עם מדדים שנבדקו מול המודל המקורי."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=umbilic_torus"
+   "url": "https://math-creator.vercel.app/#/learn?m=umbilic_torus",
+   "architecture": {
+    "example": "umbilic-torus",
+    "name_he": "הטבעת המשולשת",
+    "use": "ביתן ציבורי",
+    "context": "חולות חוף ים תיכוני",
+    "maxim": "מה שנראה כשלושה הוא אחד שעוד לא הסתיים.",
+    "insight": "הצורה עצמה היא מסלול: קצה אחד שמקיף את הטבעת שלוש פעמים לפני שהוא חוזר להתחלה.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "deltoid",
+       "a": 2.4
+      },
+      "path": {
+       "type": "circle",
+       "R": 18
+      },
+      "twist": {
+       "turns_per_lap": 0.3333,
+       "initial_angle_deg": -90
+      },
+      "scale_along_path": 1,
+      "resolution": {
+       "path_segments": 360,
+       "section_segments": 144
+      }
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 1.5,
+     "shell": {
+      "thickness": 0.3,
+      "inner_method": "scaled_section"
+     },
+     "openings": {
+      "passages": {
+       "count": 3,
+       "width": 3.2,
+       "height": 2.6,
+       "start_angle_deg": 51.6
+      },
+      "slots": {
+       "count": 24,
+       "width_fraction": 0.28,
+       "duty": 0.42,
+       "position": "face_center"
+      }
+     },
+     "floor": {
+      "level": 0,
+      "type": "chord"
+     },
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "mobius",
@@ -84,7 +143,42 @@
     "word": "נבנה בקירוב",
     "note": "המנוע בונה רצועה עבה בחצי סיבוב. משטח בלי עובי אינו בר בנייה."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=mobius"
+   "url": "https://math-creator.vercel.app/#/learn?m=mobius",
+   "architecture": {
+    "example": "mobius-strip",
+    "name_he": "הגשר שאין לו צד",
+    "use": "גשר הולכי רגל מעגלי",
+    "context": "פארק עירוני",
+    "maxim": "הצד השני הוא רק עוד צעד באותו כיוון.",
+    "insight": "מי שהולך על הגשר מגיע לצד השני של אותו משטח בלי לעבור שפה: ההליכה הופכת את הפנים והחוץ לאותו דבר.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "polygon",
+       "sides": 4,
+       "a": 3.2,
+       "aspect": 0.08
+      },
+      "path": {
+       "type": "circle",
+       "R": 14
+      },
+      "twist": {
+       "turns_per_lap": 0.5,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 6,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "klein",
@@ -119,7 +213,31 @@
     "word": "נבנה בקירוב",
     "note": "מחולל המשטח הפרמטרי בונה את הטבלת השמינייה כקליפה סגורה. היא חותכת את עצמה בטבעת אחת, כמו כל בקבוק קליין במרחב, ולכן בהדפסה הסלייסר מאחד את החפיפה."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=klein"
+   "url": "https://math-creator.vercel.app/#/learn?m=klein",
+   "architecture": {
+    "example": "klein-bottle-pavilion",
+    "name_he": "הטבעת שאין לה פנים",
+    "use": "פסל סביבתי",
+    "context": "פארק",
+    "maxim": "צד אחד, בלי קצה.",
+    "insight": "חתך בצורת שמינייה מסתובב חצי סיבוב בהקפה אחת, ולכן מי שעוקב אחרי צד אחד של הדופן חוזר אליו מהצד השני. אין קצה ואין פנים מוגן: הפסל מראה משטח אחד שסוגר את עצמו בלי לסגור חלל.",
+    "generator": {
+     "type": "parametric_surface",
+     "params": {
+      "family": "klein_bottle",
+      "radius": 8,
+      "tube": 3
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 0,
+     "shell": {
+      "thickness": 0.25,
+      "inner_method": "normal_offset"
+     }
+    }
+   }
   },
   {
    "id": "trefoil",
@@ -158,7 +276,43 @@
     "word": "נבנה במלואו",
     "note": "מסלול קשר טורי עם p = 2 ו-q = 3. המנוע מודד את המרווח בכל הצטלבות ומזהיר כשאין מתחתיה 2.4 מ'."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=trefoil"
+   "url": "https://math-creator.vercel.app/#/learn?m=trefoil",
+   "architecture": {
+    "example": "trefoil-knot",
+    "name_he": "התלתן על החוף",
+    "use": "פסל סביבתי",
+    "context": "חוף ים",
+    "maxim": "שלוש לולאות, קו אחד.",
+    "insight": "צינור אחד סגור עובר שלוש פעמים מעל ומתחת לעצמו, ובכל הצטלבות נשאר מתחתיו מעבר בגובה מלא. מי שהולך בין הזרועות רואה את הים דרך שלוש לולאות, ומגלה שהן קו אחד שאי אפשר להתיר.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "circle",
+       "a": 0.9
+      },
+      "path": {
+       "type": "torus_knot",
+       "R": 12,
+       "r": 5,
+       "p": 2,
+       "q": 3
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 5.7,
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "torus_knot",
@@ -197,7 +351,43 @@
     "word": "נבנה במלואו",
     "note": "מסלול קשר טורי לכל p ו-q זרים, עם מסגרת שלא מתפתלת מעצמה ונסגרת אחרי הקפה. הדוגמה היא קשר התלתן."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=torus_knot"
+   "url": "https://math-creator.vercel.app/#/learn?m=torus_knot",
+   "architecture": {
+    "example": "trefoil-knot",
+    "name_he": "התלתן על החוף",
+    "use": "פסל סביבתי",
+    "context": "חוף ים",
+    "maxim": "שלוש לולאות, קו אחד.",
+    "insight": "צינור אחד סגור עובר שלוש פעמים מעל ומתחת לעצמו, ובכל הצטלבות נשאר מתחתיו מעבר בגובה מלא. מי שהולך בין הזרועות רואה את הים דרך שלוש לולאות, ומגלה שהן קו אחד שאי אפשר להתיר.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "circle",
+       "a": 0.9
+      },
+      "path": {
+       "type": "torus_knot",
+       "R": 12,
+       "r": 5,
+       "p": 2,
+       "q": 3
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 5.7,
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "helix",
@@ -236,7 +426,44 @@
     "word": "נבנה במלואו",
     "note": "מסלול סליל קיים במנוע."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=helix"
+   "url": "https://math-creator.vercel.app/#/learn?m=helix",
+   "architecture": {
+    "example": "helix-ramp",
+    "name_he": "הרמפה שעולה סביב החלל",
+    "use": "רמפת תצפית",
+    "context": "גבעות לס",
+    "maxim": "מקיפים את הריק כדי לעלות.",
+    "insight": "הליכה בשיפוע של כשישה אחוזים מקיפה שלוש פעמים חלל ריק אחד ועולה כעשרה מטרים. כל הקפה פותחת את אותו אופק מגובה אחר, והחלל שבמרכז נשאר פתוח לשמיים.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "polygon",
+       "sides": 4,
+       "a": 2.2,
+       "aspect": 0.12
+      },
+      "path": {
+       "type": "helix",
+       "R": 9,
+       "pitch": 3.6,
+       "turns": 3
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0.4,
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "golden_spiral",
@@ -275,7 +502,44 @@
     "word": "נבנה בקירוב",
     "note": "המנוע מקרב בסליל עם קנה מידה גדל. ספירלה מישורית אמיתית תגיע עם מחולל המסלולים."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=golden_spiral"
+   "url": "https://math-creator.vercel.app/#/learn?m=golden_spiral",
+   "architecture": {
+    "example": "golden-ratio",
+    "name_he": "המגדל המתכנס",
+    "use": "מגדל תצפית",
+    "context": "גבעות לס",
+    "maxim": "מה שמתכנס בקצב קבוע לא נגמר, הוא רק מתרחק.",
+    "insight": "כל קומת סליל קטנה מקודמתה ביחס קבוע, ולכן המגדל נראה זהה מכל גובה: העין לא מוצאת בו נקודת עצירה.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "circle",
+       "a": 1.6
+      },
+      "path": {
+       "type": "helix",
+       "R": 6,
+       "pitch": 9.708,
+       "turns": 3
+      },
+      "twist": {
+       "turns_per_lap": 0
+      },
+      "scale_along_path": 0.236
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 1.6,
+     "floor": {
+      "type": "none"
+     },
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "fibonacci",
@@ -314,7 +578,32 @@
     "word": "נבנה במלואו",
     "note": "מחולל הריצוף בונה ריבועים בגדלי הסדרה בספירלת זהב, כל אחד גוש בגובה יחסי לצלע. היחס בין שני הגדולים נמדד מול φ."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=fibonacci"
+   "url": "https://math-creator.vercel.app/#/learn?m=fibonacci",
+   "architecture": {
+    "example": "fibonacci-spiral-garden",
+    "name_he": "גן הספירלה",
+    "use": "גן ספסלים",
+    "context": "פארק",
+    "maxim": "כל צעד הוא סכום שני הקודמים.",
+    "insight": "שישה משטחים בגדלים שלוש, שלוש, שש, תשע, חמש-עשרה ועשרים וארבעה מטרים: כל אחד סכום שני הקודמים. הם נמוכים, משלושים סנטימטרים ועד מטר וחצי ויותר, ולכן מלמעלה קוראים את הספירלה, ומקרוב יושבים עליה.",
+    "generator": {
+     "type": "tiling",
+     "params": {
+      "pattern": "fibonacci_blocks",
+      "count": 6,
+      "unit": 3,
+      "height_ratio": 0.1,
+      "joint": 0.6
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "hyperboloid",
@@ -348,7 +637,35 @@
     "word": "נבנה במלואו",
     "note": "מחולל המשטח הפרמטרי בונה אותו כקליפה בעובי אחיד, עם המותן והטבעות בקצוות. שטח ונפח נבדקו מול אינטגרל עצמאי."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=hyperboloid"
+   "url": "https://math-creator.vercel.app/#/learn?m=hyperboloid",
+   "architecture": {
+    "example": "hyperboloid-water-tower",
+    "name_he": "המגדל שעשוי מקווים ישרים",
+    "use": "מגדל מים",
+    "context": "כיכר עירונית",
+    "maxim": "מקווים ישרים נולד עיקול.",
+    "insight": "כל נקודה על המשטח המעוקל יושבת על שני קווים ישרים, ולכן אפשר לבנות אותו ממוטות ישרים בלבד. המותן הצרה באמצע היא המקום שבו שני הכיוונים נחתכים בצפיפות הגדולה ביותר, והיא מה שנותן למגדל את יציבותו.",
+    "generator": {
+     "type": "parametric_surface",
+     "params": {
+      "family": "hyperboloid",
+      "waist_radius": 3.2,
+      "end_radius": 6,
+      "height": 22
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 0,
+     "shell": {
+      "thickness": 0.18,
+      "inner_method": "normal_offset"
+     },
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "hypar",
@@ -377,7 +694,35 @@
     "word": "נבנה במלואו",
     "note": "מחולל המשטח הפרמטרי בונה אותו כקליפה דקה על תוכנית מלבנית, עם ארבע שפות ישרות ושתי פינות על הקרקע."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=hypar"
+   "url": "https://math-creator.vercel.app/#/learn?m=hypar",
+   "architecture": {
+    "example": "hypar-canopy",
+    "name_he": "הגגון שעומד על שתי פינות",
+    "use": "גגון הצללה",
+    "context": "חזית מים",
+    "maxim": "העיקול הכפול הוא החוזק.",
+    "insight": "שתי פינות נוגעות בקרקע ושתיים מורמות לשמיים, וכל שפה של הגגון היא קו ישר. המשטח מתעקל בשני כיוונים הפוכים בכל נקודה, ולכן קליפה של שנים-עשר סנטימטרים נושאת מפתח של שמונה-עשר מטרים.",
+    "generator": {
+     "type": "parametric_surface",
+     "params": {
+      "family": "hyperbolic_paraboloid",
+      "span": 18,
+      "span2": 18,
+      "rise": 7
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 0,
+     "shell": {
+      "thickness": 0.12,
+      "inner_method": "normal_offset"
+     },
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "catenary",
@@ -406,7 +751,43 @@
     "word": "נבנה במלואו",
     "note": "מסלול קשת שרשרת במפתח ובגובה נתונים, שרגליו על הקרקע. המנוע לא מחשב כוחות: הצורה היא הצורה של לחיצה טהורה, לא בדיקה שלה."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=catenary"
+   "url": "https://math-creator.vercel.app/#/learn?m=catenary",
+   "architecture": {
+    "example": "catenary-arch",
+    "name_he": "שער השרשרת",
+    "use": "קשת כניסה",
+    "context": "כיכר עירונית",
+    "maxim": "הכוח זורם בצורה.",
+    "insight": "שרשרת שתלויה בין שתי נקודות מקבלת צורה שבה כל חוליה במתיחה בלבד. הפוכה, היא קשת שבה האבן עובדת בלחיצה בלבד, בלי כפיפה. מפתח של 14 מ' וגובה של 10 מ' יוצרים סף ברור בין הכיכר לרחוב, בדופן דקה של 88 ס\"מ.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "superellipse",
+       "exponent": 6,
+       "a": 2.2,
+       "aspect": 0.2
+      },
+      "path": {
+       "type": "arch",
+       "span": 14,
+       "height": 10
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "sine",
@@ -435,7 +816,58 @@
     "word": "נבנה במלואו",
     "note": "מסלול גל סינוס במשרעת ובאורך גל נתונים, שהחתך נע לאורכו."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=sine"
+   "url": "https://math-creator.vercel.app/#/learn?m=sine",
+   "architecture": {
+    "example": "sine-promenade",
+    "name_he": "הטיילת הגלית",
+    "use": "טיילת",
+    "context": "חזית מים",
+    "maxim": "הקצב הוא הדרך.",
+    "insight": "מנהרה מקורה מתפתלת לאורך המים בשלושה גלים, ומתקרבת אל המים ומתרחקת מהם. פסי האור פונים תמיד לאותו צד, והגל מסובב אותם קדימה ואחורה, כך שההליכה מחליפה מבט פתוח ומחסה בקצב קבוע.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "circle",
+       "a": 2.2
+      },
+      "path": {
+       "type": "wave",
+       "length": 120,
+       "amplitude": 4,
+       "wavelength": 40
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 1.2,
+     "shell": {
+      "thickness": 0.25,
+      "inner_method": "scaled_section"
+     },
+     "openings": {
+      "slots": {
+       "count": 30,
+       "width_fraction": 0.3,
+       "duty": 0.5,
+       "position": "face_center"
+      }
+     },
+     "floor": {
+      "level": 0,
+      "type": "chord"
+     },
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "reuleaux",
@@ -469,7 +901,8 @@
     "word": "נבנה בקירוב",
     "note": "כחתך: מצולע או סופר־אליפסה מקרבים אותו. קשתות רולו מדויקות עוד לא נתמכות."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=reuleaux"
+   "url": "https://math-creator.vercel.app/#/learn?m=reuleaux",
+   "architecture": null
   },
   {
    "id": "lemniscate",
@@ -508,7 +941,43 @@
     "word": "נבנה בקירוב",
     "note": "מסלול למניסקטה של ברנולי. בצומת ענף אחד מוגבה כגשר, ולכן שני הענפים לא נפגשים בנקודה אחת כמו בעקומה."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=lemniscate"
+   "url": "https://math-creator.vercel.app/#/learn?m=lemniscate",
+   "architecture": {
+    "example": "lemniscate-walk",
+    "name_he": "שביל השמונה",
+    "use": "מסלול הליכה",
+    "context": "פארק",
+    "maxim": "דרך אחת, שתי חצרות.",
+    "insight": "שביל אחד בצורת שמונה שוכבת סוגר שתי חצרות של דשא. בצומת השביל עולה בשיפוע מתון ועובר כגשר בגובה 3.2 מ' מעל עצמו, כך שמי שהולך בו עובר מחצר לחצר בלי שהדרך נקטעת, ומתחת לגשר נשאר מעבר בגובה מלא.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "superellipse",
+       "exponent": 6,
+       "a": 1.8,
+       "aspect": 0.15
+      },
+      "path": {
+       "type": "lemniscate",
+       "R": 24,
+       "cross_height": 3.2
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0.27,
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "astroid",
@@ -547,7 +1016,57 @@
     "word": "נבנה במלואו",
     "note": "חתך היפוציקלואיד עם ארבעה חודים."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=astroid"
+   "url": "https://math-creator.vercel.app/#/learn?m=astroid",
+   "architecture": {
+    "example": "astroid-pavilion",
+    "name_he": "הצל בעל ארבעת החודים",
+    "use": "ביתן הצללה",
+    "context": "כיכר עירונית",
+    "maxim": "מה שחד מבחוץ הוא חלל מבפנים.",
+    "insight": "ארבעה חודים מסתובבים רבע סיבוב בהקפה ונפגשים לקצה אחד. הרצפה מוגבהת מטר מעל הכיכר, ומתחת לפאות הקעורות נפתח חלל מוצל שגובהו פי שלושה מאדם.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "hypocycloid",
+       "cusps": 4,
+       "a": 1.6
+      },
+      "path": {
+       "type": "circle",
+       "R": 17
+      },
+      "twist": {
+       "turns_per_lap": 0.25,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 3.5,
+     "shell": {
+      "thickness": 0.25,
+      "inner_method": "scaled_section"
+     },
+     "openings": {
+      "passages": {
+       "count": 4,
+       "width": 3.2,
+       "height": 3.6,
+       "start_angle_deg": 0
+      }
+     },
+     "floor": {
+      "level": 1,
+      "type": "chord"
+     },
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "superellipse",
@@ -580,7 +1099,63 @@
     "word": "נבנה במלואו",
     "note": "חתך סופר־אליפסה קיים במנוע."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=superellipse"
+   "url": "https://math-creator.vercel.app/#/learn?m=superellipse",
+   "architecture": {
+    "example": "lame-curve-ring",
+    "name_he": "הטבעת שבין העיגול לריבוע",
+    "use": "מרכז קהילתי",
+    "context": "פארק",
+    "maxim": "בין העיגול לריבוע יש מקום לאנשים.",
+    "insight": "החתך אינו עיגול ואינו ריבוע, אלא המעבר ביניהם. הפינות הרכות מחזיקות חלל ישר לעמידה, והדופן המעוגלת פונה אל הפארק בלי לחתוך אותו.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "superellipse",
+       "exponent": 2.5,
+       "a": 3
+      },
+      "path": {
+       "type": "circle",
+       "R": 16
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 2.2,
+     "shell": {
+      "thickness": 0.3,
+      "inner_method": "scaled_section"
+     },
+     "openings": {
+      "passages": {
+       "count": 3,
+       "width": 3.6,
+       "height": 2.7,
+       "start_angle_deg": 20
+      },
+      "slots": {
+       "count": 18,
+       "width_fraction": 0.3,
+       "duty": 0.4,
+       "position": "face_center"
+      }
+     },
+     "floor": {
+      "level": 0,
+      "type": "chord"
+     },
+     "highlight": [
+      "section"
+     ]
+    }
+   }
   },
   {
    "id": "riemann",
@@ -614,7 +1189,34 @@
     "word": "נבנה במלואו",
     "note": "מחולל הריצוף בונה קיר לכל פס, בגובה העקומה במרכז הפס. הסכום נמדד מול האינטגרל המדויק, והשגיאה מוצגת."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=riemann"
+   "url": "https://math-creator.vercel.app/#/learn?m=riemann",
+   "architecture": {
+    "example": "riemann-accumulation-pavilion",
+    "name_he": "ביתן הצבירה",
+    "use": "ביתן הליכה",
+    "context": "כיכר עירונית",
+    "maxim": "השלם הוא סכום של צעדים קטנים.",
+    "insight": "עשרים וארבעה קירות של אבן, כל אחד בגובה הקשת במרכז הפס שלו. מבחוץ רואים את הסכום מתקרב לעקומה; מבפנים הולכים בתוך פרוסה אחת שלה, בין שני קירות.",
+    "generator": {
+     "type": "tiling",
+     "params": {
+      "pattern": "riemann_walls",
+      "length": 60,
+      "count": 24,
+      "peak": 30,
+      "depth": 14,
+      "thickness": 1,
+      "profile": "arch"
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "voronoi",
@@ -648,7 +1250,35 @@
     "word": "נבנה במלואו",
     "note": "מחולל הריצוף חותך את התוכנית לתאים סביב נקודות בפיזור קבוע, עם מרווח בין התאים. גובה כל תא יורד מהמרכז החוצה."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=voronoi"
+   "url": "https://math-creator.vercel.app/#/learn?m=voronoi",
+   "architecture": {
+    "example": "voronoi-market",
+    "name_he": "שוק התאים",
+    "use": "שוק פתוח",
+    "context": "שוליים עירוניים",
+    "maxim": "כל גבול הוא אמצע.",
+    "insight": "עשרים וארבעה דוכנים, וכל דוכן הוא כל המקומות שקרובים לנקודה שלו יותר מלכל נקודה אחרת. השבילים ביניהם עוברים בדיוק באמצע בין שכנים, והגובה יורד מהמרכז החוצה.",
+    "generator": {
+     "type": "tiling",
+     "params": {
+      "pattern": "voronoi_cells",
+      "width": 48,
+      "depth": 32,
+      "count": 24,
+      "seed": 11,
+      "height_min": 2.4,
+      "height": 7,
+      "joint": 1.4
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "koch",
@@ -686,7 +1316,33 @@
     "word": "נבנה במלואו",
     "note": "מחולל הריצוף בונה את הפתית בשכבות: משולש מרכזי, ובכל שלב משולשים על השליש האמצעי של כל קצה, נמוכים מהשכבה הקודמת. ההיקף והשטח נמדדים מול הנוסחה."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=koch"
+   "url": "https://math-creator.vercel.app/#/learn?m=koch",
+   "architecture": {
+    "example": "koch-snowflake-pavilion",
+    "name_he": "ביתן הפתית",
+    "use": "ביתן צל",
+    "context": "כיכר עירונית",
+    "maxim": "קצה אינסופי סביב מקום סופי.",
+    "insight": "משולש מרכזי בגובה שישה מטרים, ועליו שלוש שכבות של שיניים שהולכות וקטנות ומנמיכות. בכל שלב קו המתאר גדל בשליש, אבל השטח כמעט לא משתנה: מה שנוסף הוא עוד קצה, עוד פינה לשבת בה בצל.",
+    "generator": {
+     "type": "tiling",
+     "params": {
+      "pattern": "koch_snowflake",
+      "length": 36,
+      "count": 3,
+      "height": 6,
+      "height_ratio": 0.6,
+      "joint": 0.3
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "ellipse_foci",
@@ -720,7 +1376,63 @@
     "word": "נבנה במלואו",
     "note": "טבעת אליפטית קיימת במנוע."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=ellipse_foci"
+   "url": "https://math-creator.vercel.app/#/learn?m=ellipse_foci",
+   "architecture": {
+    "example": "elliptic-gallery",
+    "name_he": "הגלריה בעלת שני המוקדים",
+    "use": "גלריה",
+    "context": "חזית מים",
+    "maxim": "שני מרכזים, דרך אחת סביבם.",
+    "insight": "מסלול אליפטי סוגר חצר עם שני מוקדים: שתי נקודות שמכל מקום על הטבעת סכום המרחקים אליהן קבוע. ההולך בגלריה מתקרב לאחד ומתרחק מהשני, ומשני המעברים נשקף הים.",
+    "generator": {
+     "type": "sweep",
+     "params": {
+      "section": {
+       "curve": "circle",
+       "a": 2.6
+      },
+      "path": {
+       "type": "ellipse",
+       "R": 24,
+       "R2": 14
+      },
+      "twist": {
+       "turns_per_lap": 0,
+       "initial_angle_deg": 0
+      },
+      "scale_along_path": 1
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 1.6,
+     "shell": {
+      "thickness": 0.25,
+      "inner_method": "scaled_section"
+     },
+     "openings": {
+      "passages": {
+       "count": 2,
+       "width": 3.6,
+       "height": 2.6,
+       "start_angle_deg": 0
+      },
+      "slots": {
+       "count": 28,
+       "width_fraction": 0.22,
+       "duty": 0.45,
+       "position": "near_edge"
+      }
+     },
+     "floor": {
+      "level": 0,
+      "type": "chord"
+     },
+     "highlight": [
+      "path"
+     ]
+    }
+   }
   },
   {
    "id": "cycloid",
@@ -748,7 +1460,8 @@
     "word": "עוד לא נבנה",
     "note": "פרופיל לאורך קו עוד לא נתמך."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=cycloid"
+   "url": "https://math-creator.vercel.app/#/learn?m=cycloid",
+   "architecture": null
   },
   {
    "id": "catenoid",
@@ -782,7 +1495,34 @@
     "word": "נבנה במלואו",
     "note": "מחולל המשטח הפרמטרי בונה אותו כקליפה בעובי אחיד. השטח נבדק מול הנוסחה הסגורה πc(H + c·sinh(H/c))."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=catenoid"
+   "url": "https://math-creator.vercel.app/#/learn?m=catenoid",
+   "architecture": {
+    "example": "catenoid-pavilion",
+    "name_he": "הביתן של קרום הסבון",
+    "use": "ביתן",
+    "context": "פארק",
+    "maxim": "השטח הקטן ביותר מחזיק את החלל כולו.",
+    "insight": "קרום סבון שנמתח בין שתי טבעות מוצא לבד את המשטח בעל השטח הקטן ביותר: הקטנואיד. בכל נקודה העיקול לאורך הקיר מבטל את העיקול סביב הציר, ולכן הדופן מתוחה באופן שווה, בלי מקום חלש אחד.",
+    "generator": {
+     "type": "parametric_surface",
+     "params": {
+      "family": "catenoid",
+      "waist_radius": 5,
+      "height": 7
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 0,
+     "shell": {
+      "thickness": 0.15,
+      "inner_method": "normal_offset"
+     },
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "helicoid",
@@ -821,7 +1561,35 @@
     "word": "נבנה במלואו",
     "note": "מחולל המשטח הפרמטרי בונה אותו כקליפה בעובי אחיד. השטח נבדק מול הנוסחה הסגורה, והגובה החופשי בין סיבובים נמדד."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=helicoid"
+   "url": "https://math-creator.vercel.app/#/learn?m=helicoid",
+   "architecture": {
+    "example": "helicoid-spiral-ramp",
+    "name_he": "הרמפה שהיא משטח אחד",
+    "use": "רמפת תצפית",
+    "context": "שולי יער",
+    "maxim": "קו ישר שעולה בסיבוב.",
+    "insight": "קו ישר אחד שמסתובב סביב ציר ועולה בקצב קבוע יוצר את כל הרמפה: כל רדיוס הוא קו ישר על המשטח. ליד הציר הרמפה תלולה ובשפה היא מתונה, ולכן כל אחד בוחר את השיפוע שלו לפי המרחק מהמרכז.",
+    "generator": {
+     "type": "parametric_surface",
+     "params": {
+      "family": "helicoid",
+      "radius": 7,
+      "pitch": 3.2,
+      "turns": 2
+     }
+    },
+    "bare": {
+     "mode": "shell",
+     "section_center_height": 0,
+     "shell": {
+      "thickness": 0.22,
+      "inner_method": "normal_offset"
+     },
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "ulam_spiral",
@@ -850,7 +1618,32 @@
     "word": "נבנה במלואו",
     "note": "מחולל הריצוף מניח את המספרים בספירלה, ועמוד עומד בכל ראשוני. אפשר להפוך: כל השאר בונים, והראשוניים הם הפתחים."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=ulam_spiral"
+   "url": "https://math-creator.vercel.app/#/learn?m=ulam_spiral",
+   "architecture": {
+    "example": "ulam-prime-grove",
+    "name_he": "חורשת הראשוניים",
+    "use": "חורשת עמודים",
+    "context": "פארק",
+    "maxim": "מה שאי אפשר לחלק, מסתדר בקו.",
+    "insight": "המספרים עד 225 בספירלה, ורק בארבעים ושמונה הראשוניים עומד עמוד. מקרוב הפיזור נראה מקרי; מלמעלה העמודים מסתדרים באלכסונים, כי ראשוניים רבים יושבים על אותם פולינומים.",
+    "generator": {
+     "type": "tiling",
+     "params": {
+      "pattern": "ulam_grid",
+      "side": 15,
+      "cell": 2.4,
+      "fill": 0.55,
+      "height": 5
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   },
   {
    "id": "random_walk",
@@ -879,7 +1672,32 @@
     "word": "נבנה במלואו",
     "note": "מחולל הריצוף הולך צעדים אקראיים בזרע קבוע, וכל משבצת שההילוך עבר בה היא גוש, גבוה כמספר הביקורים."
    },
-   "url": "https://math-creator.vercel.app/#/learn?m=random_walk"
+   "url": "https://math-creator.vercel.app/#/learn?m=random_walk",
+   "architecture": {
+    "example": "random-walk-wall",
+    "name_he": "קיר ההילוך",
+    "use": "קיר גן",
+    "context": "גדת נחל",
+    "maxim": "אי־סדר מתפשט לאט.",
+    "insight": "חמש מאות צעדים אקראיים על רשת של לבנים. במקום שההילוך חזר אליו הקיר גבוה יותר, ולכן הקיר הוא מפה של צפיפות: גבוה במרכז ונמוך בקצוות, כמו חלקיק שמתפזר.",
+    "generator": {
+     "type": "tiling",
+     "params": {
+      "pattern": "random_walk",
+      "steps": 500,
+      "cell": 1.6,
+      "height": 0.5,
+      "seed": 7
+     }
+    },
+    "bare": {
+     "mode": "solid",
+     "section_center_height": 0,
+     "highlight": [
+      "edges"
+     ]
+    }
+   }
   }
  ]
 }
