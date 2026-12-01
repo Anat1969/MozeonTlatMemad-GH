@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מרחבי מחייה מתמטיים</title>
+<meta name="description" content="תערוכה: שישה מושגים מתמטיים כשישה מרחבים. סימולציה תלת־ממדית של האולם, מחוברת לידע של מושג מתמטי ולמודלים של מודל חי.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script src="https://appofapp-gh.vercel.app/ai-menu.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/cover">מרחבי מחייה מתמטיים</a>
+  <nav>
+    <a href="#/hall" data-nav="hall">האולם</a>
+    <a href="#/vision" data-nav="vision">החזון</a>
+    <a href="#/sources" data-nav="sources">המקורות</a>
+  </nav>
+  <ai-menu></ai-menu>
+</header>
+
+<!-- כריכה -->
+<section id="cover" class="screen cover">
+  <div class="cover-text">
+    <p class="kicker">תערוכה בהצעה · אד' ענת שטיבלמן</p>
+    <h1>מושג מתמטי <mark>הוא</mark> מרחב.</h1>
+    <p class="lede">שישה מושגים, שלוש שאלות: <b>איך מחלקים</b>, <b>איך מחברים</b>, <b>איך משתנים</b>.<br>כל מושג הופך לדגם, לכלל עם מקור ולשאלה למבקר.</p>
+    <blockquote class="haiku" id="coverHaiku"></blockquote>
+    <div class="cta">
+      <a class="btn primary" href="#/hall">כניסה לאולם</a>
+      <a class="btn" href="#/vision">החזון לאוצרים</a>
+    </div>
+  </div>
+</section>
+
+<!-- האולם -->
+<section id="hall" class="screen hall">
+  <div id="stage"><canvas id="c"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="hint" id="hint">גוררים כדי להסתובב, גלגלת לקרבה, לחיצה על דגם כדי לגשת אליו</div>
+  </div>
+  <aside class="panel" id="panel"></aside>
+</section>
+
+<!-- החזון -->
+<section id="vision" class="screen doc">
+  <article>
+    <p class="kicker">החזון: סימולציה אפליקטיבית לתערוכה</p>
+    <h2>התערוכה נבנית קודם במסך, ורק אחר כך בחלל.</h2>
+    <p class="lede">האתר הזה הוא <b>האולם עצמו, בקנה מידה 1:1 של רעיון</b>. אוצר, מוזיאון או עירייה נכנסים, מסתובבים, ורואים מה המבקר יראה, יקרא וישאל.</p>
+    <div class="cols">
+      <div>
+        <h3>מה יש בכל תחנה</h3>
+        <ol>
+          <li><b>דגם פיזי</b>: הדפסת תלת־ממד, כ-25 ס"מ, מקובץ שנגזר מנוסחה.</li>
+          <li><b>מסך פרמטרי</b>: "מודל חי" בזמן אמת. המבקר משנה פרמטר ורואה מרחב אחר.</li>
+          <li><b>כרטיס פרשנות</b>: כלל עם מקור, תקדים אדריכלי אמיתי, דוגמה מהעיר והייקו.</li>
+          <li><b>שאלת ביקור</b>: שאלה אחת שהמבקר לוקח הביתה.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>שלוש האפליקציות כמנוע תוכן</h3>
+        <ol>
+          <li><b>מושג מתמטי</b>: הידע עם המקור. כלל, תקדים, עיר, ציטוט והייקו.</li>
+          <li><b>מודל חי</b>: 25 מודלים בתלת־ממד, עם תכונות שעוברות למרחב ומגבלות.</li>
+          <li><b>MathArch</b> ב-Lovable: הגרסה הראשונה, ומחולל המושגים החדשים.</li>
+        </ol>
+        <p class="note">התוכן לא מועתק לכאן. הוא נמשך חי מקובצי הגשר של שתי האפליקציות, כך שכל תיקון שם מגיע לאולם.</p>
+      </div>
+    </div>
+    <h3>למי זה נמכר</h3>
+    <table class="tbl">
+      <thead><tr><th>קהל</th><th>מה הוא מקבל</th><th>מה הוא רואה כאן</th></tr></thead>
+      <tbody>
+        <tr><td>מוזיאון לאמנות או למדע</td><td>תערוכה מוכנה: 6 תחנות, דגמים, כרטיסים ומסכים</td><td>האולם, מסלול ההליכה, טקסט הכרטיסים</td></tr>
+        <tr><td>עירייה ומרכז תרבות</td><td>תערוכה נודדת שמחברת מתמטיקה לעיר שלה</td><td>"דוגמה מהעיר" בכל תחנה</td></tr>
+        <tr><td>בתי ספר ותוכניות חינוך</td><td>מסלול הדרכה: שלוש שאלות, שש תחנות</td><td>שאלת הביקור ומסך הפרמטרים</td></tr>
+      </tbody>
+    </table>
+    <h3>מה מוכן ומה עוד חסר</h3>
+    <ol id="status"></ol>
+  </article>
+</section>
+
+<!-- המקורות -->
+<section id="sources" class="screen doc">
+  <article>
+    <p class="kicker">המקורות</p>
+    <h2>כל משפט באולם נשען על מקור שאפשר לבדוק.</h2>
+    <div id="srcList"></div>
+  </article>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

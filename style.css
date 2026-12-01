@@ -1,0 +1,103 @@
+:root{
+  --order:#24497A; --flow:#2E7D74; --change:#B5572A; --gold:#B8862B;
+  --stone:#F4F0E8; --paper:#FBF9F4; --ink:#23221F; --mute:#6B675E; --line:rgba(36,73,122,.10);
+  --bar:56px;
+  --f-head:"Frank Ruhl Libre",serif; --f-body:"Heebo",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--stone);color:var(--ink);font:400 17px/1.6 var(--f-body)}
+a{color:inherit}
+mark{background:linear-gradient(transparent 55%,rgba(184,134,43,.45) 55%);color:inherit;padding:0 .1em}
+b{font-weight:700}
+
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:center;gap:24px;padding:0 20px;background:var(--paper);box-shadow:0 1px 0 var(--line);z-index:10}
+.brand{font:700 20px/1 var(--f-head);text-decoration:none;white-space:nowrap}
+.bar nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+.bar nav a{text-decoration:none;padding:8px 12px;font-weight:500;color:var(--mute);white-space:nowrap}
+.bar nav a.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
+
+.screen{display:none;position:fixed;inset:var(--bar) 0 0 0}
+.screen.on{display:flex}
+
+/* כריכה */
+.cover{align-items:center;background:
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/24px 24px, var(--stone)}
+.cover-text{max-width:720px;margin-inline-start:12vw;padding:24px}
+.kicker{font-weight:500;color:var(--gold);letter-spacing:.02em;margin:0 0 8px}
+.cover h1{font:700 clamp(40px,7vw,76px)/1.05 var(--f-head);margin:0 0 20px}
+.lede{font-size:clamp(17px,1.6vw,21px);margin:0 0 24px;max-width:60ch}
+.haiku{font:500 20px/1.6 var(--f-head);margin:0 0 28px;padding-inline-start:16px;box-shadow:inset -3px 0 0 var(--flow)}
+.haiku small{display:block;font:400 14px var(--f-body);color:var(--mute)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;padding:12px 22px;background:var(--paper);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);transition:transform .12s,box-shadow .12s;border:0;cursor:pointer;font-family:inherit;font-size:16px;color:inherit}
+.btn:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.1),0 10px 24px rgba(0,0,0,.08)}
+.btn.primary{background:var(--ink);color:var(--stone)}
+
+/* אולם: טורים ביחס זהוב */
+.hall{flex-direction:row}
+#stage{position:relative;flex:1.618 1 0;min-width:0}
+#c{display:block;width:100%;height:100%;cursor:grab}
+.panel{flex:1 1 0;max-width:520px;overflow-y:auto;background:var(--paper);padding:24px 28px 40px;box-shadow:1px 0 0 var(--line)}
+.legend{position:absolute;top:12px;inset-inline-start:12px;display:flex;flex-direction:column;gap:6px}
+.legend button{display:flex;align-items:center;gap:10px;border:0;background:rgba(251,249,244,.92);padding:7px 12px;font:500 15px var(--f-body);cursor:pointer;text-align:start;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.legend button i{width:12px;height:12px;flex:none}
+.legend button.on{background:var(--ink);color:var(--stone)}
+.legend .q{font:400 13px var(--f-body);color:var(--mute);padding:4px 2px 0}
+.hint{position:absolute;bottom:12px;inset-inline-start:12px;font-size:13px;color:var(--mute);background:rgba(251,249,244,.85);padding:4px 10px}
+
+.panel .force{font-weight:700;font-size:14px}
+.panel h2{font:700 34px/1.1 var(--f-head);margin:4px 0 2px}
+.panel .latin{color:var(--mute);margin:0 0 14px;font-size:14px}
+.panel .insight{font:700 21px/1.35 var(--f-head);margin:0 0 6px}
+.panel .insight span{background:linear-gradient(transparent 55%,rgba(184,134,43,.4) 55%)}
+.panel h3{font:700 15px var(--f-body);color:var(--mute);margin:22px 0 6px;letter-spacing:.02em}
+.panel p{margin:0 0 8px}
+.panel .formula{font:500 19px var(--f-head);margin:6px 0}
+.panel .src{font-size:13px;color:var(--mute)}
+.panel .src a{color:var(--mute)}
+.panel figure{margin:12px 0 4px}
+.panel figure img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#e8e2d6}
+.panel .ask{background:var(--stone);padding:14px 16px;font:500 18px/1.45 var(--f-head);margin-top:18px}
+.panel .ask small{display:block;font:500 13px var(--f-body);color:var(--gold);margin-bottom:4px}
+.panel ul.traits{padding:0;margin:0;list-style:none}
+.panel ul.traits li{padding:6px 0;box-shadow:0 1px 0 var(--line)}
+.panel .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.panel .links .btn{font-size:14px;padding:9px 14px}
+.panel .tag{display:inline-block;font-size:12px;padding:2px 8px;background:var(--stone);margin-inline-start:6px;color:var(--mute)}
+.panel .intro ol{padding-inline-start:20px}
+.panel .stations{display:grid;gap:6px;margin-top:10px}
+.panel .stations button{border:0;background:var(--stone);text-align:start;padding:10px 12px;cursor:pointer;font:500 16px var(--f-body);color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.panel .stations button:hover{background:#ece6da}
+.panel .stations button span{color:var(--mute);font-weight:400;font-size:14px}
+
+/* מסמכים */
+.doc{overflow-y:auto;display:none}
+.doc.on{display:block}
+.doc article{max-width:980px;margin:0 auto;padding:40px 24px 80px}
+.doc h2{font:700 clamp(28px,4vw,44px)/1.15 var(--f-head);margin:0 0 16px}
+.doc h3{font:700 22px var(--f-head);margin:28px 0 8px}
+.cols{display:grid;grid-template-columns:1.618fr 1fr;gap:40px}
+.note{color:var(--mute);font-size:15px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:start;padding:10px 8px;box-shadow:0 1px 0 var(--line);vertical-align:top}
+.tbl th{font-weight:700;color:var(--mute)}
+.ok{color:var(--flow);font-weight:700}
+.miss{color:#B3261E;font-weight:700}
+.srcrow{padding:12px 0;box-shadow:0 1px 0 var(--line)}
+.srcrow b{font-family:var(--f-head);font-size:18px}
+.srcrow div{font-size:14px;color:var(--mute)}
+
+@media (max-width:820px){
+  .hall{flex-direction:column}
+  #stage{flex:none;height:52vh}
+  .panel{max-width:none;flex:1;padding:18px 16px 40px}
+  .panel h2{font-size:28px}
+  .cols{grid-template-columns:1fr;gap:8px}
+  .cover-text{margin:0 auto}
+  .legend{flex-direction:row;flex-wrap:wrap;inset-inline-end:12px}
+  .legend .q{display:none}
+  .hint{display:none}
+  .bar{gap:10px;padding:0 12px}
+  .brand{font-size:16px}
+}
