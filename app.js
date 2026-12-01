@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
-import { ARCH, createSite } from './arch.js';
+import { ARCH, createSite, recipeValues, toSTL, LIMITS } from './arch.js';
 
 // ---------- מקורות: גשר חי, ועותק מקומי כגיבוי ----------
 const SRC = {
@@ -261,6 +261,7 @@ const hall = (() => {
     const c = st.c, f = FORCE[c.force.id], def = ARCH[c.slug];
     const link = (c.models || []).find(m => m.id === def.modelId) || c.models?.[0];
     const lm = chai.models.find(x => x.id === def.modelId);
+    const rec = recipeValues(def, lm?.architecture);
     return `${tabs(c.slug, true)}
       <p class="force" style="color:${f.color}">${esc(c.name)} · ${f.name}</p>
       <h2>${esc(def.name)}</h2>
@@ -268,21 +269,27 @@ const hall = (() => {
       <p class="insight"><span>${esc(def.maxim)}</span></p>
       <p>${esc(def.insight)}</p>
       ${link ? `<h3>מהרעיון לבניין</h3><p>${esc(link.why)}</p>` : ''}
+      <label class="sl cut"><span class="sl-h"><b>חתך</b><output id="cutOut">בלי חתך</output></span>
+        <input type="range" id="cutArch" min="0" max="1" step=".01" value="1">
+        <small>מזיזים את מישור החתך ורואים את הקומות, החדרים והמעברים מבפנים.</small></label>
       <h3>נתונים במרחב</h3>
       <div class="metrics" id="metrics">${metricsHtml(def, p)}</div>
-      <h3>פרמטרים</h3>
-      <div class="sliders">${def.params.map(q => `
-        <label class="sl"><span class="sl-h"><b>${esc(q.label)}</b><output data-o="${q.k}">${fmtV(p[q.k], q)}</output></span>
+      <p class="src">הספים הם הנחות עבודה של המוזיאון, לבדיקה מול התקנות: גובה חופשי ${LIMITS.freeHeight} מ', חלונות ${LIMITS.light * 100}% מהרצפה, רוחב ${LIMITS.width} מ', רמפה 1:12.</p>
+      ${[['shape', 'הצורה', 'מהמתכון של מודל חי. "במתכון" מסמן את הערך שם, כשהבניין משנה אותו כדי שיהיה חלל מחיה.'], ['dna', 'ה-DNA של הבניין', 'קומות, קירות, מעברים ופתחים: מה שהופך צורה למקום.']].map(([g, title, sub]) => `
+      <h3>${title}</h3><p class="src">${sub}</p>
+      <div class="sliders">${def.params.filter(q => q.g === g).map(q => {
+        const r = rec[q.k], diff = r != null && Math.abs(r - q.v) > 1e-9;
+        return `<label class="sl"><span class="sl-h"><b>${esc(q.label)}</b><output data-o="${q.k}">${fmtV(p[q.k], q)}</output></span>
           <input type="range" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.k]}">
-          <small>${esc(q.why)}</small></label>`).join('')}</div>
-      <button class="btn" id="resetArch" type="button">החזרת ערכי המתכון</button>
+          <small>${esc(q.why)}${diff ? ` <em>במתכון: ${fmtV(r, q)}</em>` : ''}</small></label>`; }).join('')}</div>`).join('')}
+      <div class="links"><button class="btn" id="resetArch" type="button">החזרת ערכי ההתחלה</button><button class="btn" id="stlArch" type="button">STL להדפסה, 1:200</button></div>
       ${lm?.limits?.length ? `<h3>מגבלות שמודל חי מסמן</h3><ul class="traits">${lm.limits.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
-      <p class="src">מקור: המתכון <span dir="ltr">${esc(def.recipe)}</span> במודל חי. כאן הבניין ערום, בלי חומר ושמש.</p>
+      <p class="src">מקור: המתכון <span dir="ltr">${esc(lm?.architecture?.example || def.recipe)}</span> במודל חי${lm?.architecture ? ', נקרא חי מהגשר' : ''}. כאן הבניין ערום, בלי חומר ושמש.</p>
       <div class="links">
         ${lm ? `<a class="btn primary" href="${esc(lm.url)}" target="_blank" rel="noopener">פתיחה במודל חי: חומר, שמש ועונה</a>` : ''}
       </div>`;
   }
-  const fmtV = (v, q) => `${Number(v).toLocaleString('he-IL', { maximumFractionDigits: q.step < .01 ? 3 : q.step < 1 ? 2 : 0 })}${q.unit ? ' ' + q.unit : ''}`;
+  const fmtV = (v, q) => q.pct ? `${Math.round(v * 100)}%${q.unit ? ' ' + q.unit : ''}` : `${Number(v).toLocaleString('he-IL', { maximumFractionDigits: q.step < .01 ? 3 : q.step < 1 ? 2 : 0 })}${q.unit ? ' ' + q.unit : ''}`;
   const metricsHtml = (def, p) => def.metrics(p).map(m => `<div class="mt${m.warn ? ' warn' : ''}"><small>${esc(m.label)}</small><b>${esc(m.v)}<i>${esc(m.unit)}</i></b>${m.note ? `<span>${esc(m.note)}</span>` : ''}</div>`).join('');
 
   function showArch(st) {
@@ -299,6 +306,12 @@ const hall = (() => {
       if (pending) return; pending = true;
       requestAnimationFrame(() => { pending = false; site.show(def, p, false); document.getElementById('metrics').innerHTML = metricsHtml(def, p); });
     });
+    site.setCut(1);
+    panel.querySelector('#cutArch').oninput = e => { const f = Number(e.target.value); site.setCut(f); panel.querySelector('#cutOut').textContent = f >= .999 ? 'בלי חתך' : Math.round(f * 100) + '% מהרוחב'; };
+    panel.querySelector('#stlArch').onclick = () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(toSTL(site.current()));
+      a.download = `${def.recipe}-1-200.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
     panel.querySelector('#resetArch').onclick = () => { delete archState[st.slug]; showArch(st); };
     return true;
   }
@@ -373,7 +386,7 @@ function fillDocs(d, chai, live) {
     [true, `ידע עם מקור לשש התחנות: כלל, תקדים, עיר, ציטוט והייקו, ${live.musag ? 'נמשך חי' : 'מעותק מקומי'} ממושג מתמטי.`],
     [true, `מודל חי לכל תחנה מתוך ${chai.models.length} מודלים, ${live.chai ? 'נמשך חי' : 'מעותק מקומי'}.`],
     [true, 'אולם תלת־ממדי: מסלול מעגלי בשלוש גזרות, לחיצה על דגם פותחת את הכרטיס.'],
-    [true, 'מודל אדריכלי לכל תחנה: 6 מתוך 6, מהמתכונים של מודל חי, עם פרמטרים ונתונים במרחב.'],
+    [true, 'מודל אדריכלי לכל תחנה: 6 מתוך 6. בניין עם חלל, מהמתכון של מודל חי, עם DNA של בניין (קומות, קירות, מעברים, פתחים), חתך ונתונים במרחב.'],
     [done === 6, `דגמים להדפסה: ${done} מתוך 6 (אינטגרל). חסרים קבצי STL לחמישה מושגים.`],
     [false, 'כרטיסי פרשנות: 1 מתוך 6. לחמש התחנות האחרות יש שאלת ביקור בטיוטה.'],
     [false, 'תיק לאוצר: מידות אולם, תקציב, לוח זמנים ומפרט מסכים, עוד לא נכתבו.'],

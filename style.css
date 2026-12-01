@@ -130,3 +130,5 @@ b{font-weight:700}
 .sl input{width:100%;accent-color:var(--ink);margin:4px 0 2px}
 .sl small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 [hidden]{display:none!important}
+.sl small em{font-style:normal;color:var(--gold);font-weight:500;white-space:nowrap}
+.sl.cut{background:var(--stone);padding:10px 12px;margin:14px 0 4px}
