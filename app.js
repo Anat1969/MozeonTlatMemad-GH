@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+import { ARCH, createSite } from './arch.js';
 
 // ---------- מקורות: גשר חי, ועותק מקומי כגיבוי ----------
 const SRC = {
@@ -41,11 +42,11 @@ const ASK = {
 const screens = ['cover', 'hall', 'vision', 'sources'];
 function route() {
   const h = location.hash.replace('#/', '') || 'cover';
-  const [name, arg] = h.split('/');
+  const [name, arg, mode] = h.split('/');
   const s = screens.includes(name) ? name : 'cover';
   screens.forEach(id => document.getElementById(id).classList.toggle('on', id === s));
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === s));
-  if (s === 'hall') { hall.start(); if (arg) hall.focus(arg, false); else hall.overview(); }
+  if (s === 'hall') { hall.start(); if (arg) hall.focus(arg, mode === 'arch'); else hall.overview(); }
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -107,7 +108,7 @@ const BUILD = {
 
 // ---------- האולם ----------
 const hall = (() => {
-  let ready = false, renderer, scene, camera, controls, ray = new THREE.Raycaster(), stations = [], data, chai, anim = null, sel = null;
+  let archHits = [], site = null, archState = {}, ready = false, renderer, scene, camera, controls, ray = new THREE.Raycaster(), stations = [], data, chai, anim = null, sel = null;
   const RADIUS = 6.2;
 
   function mat(color, opts = {}) { return new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .05, side: THREE.DoubleSide, ...opts }); }
@@ -133,7 +134,7 @@ const hall = (() => {
     renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true;
     scene = new THREE.Scene(); scene.background = new THREE.Color('#F4F0E8'); scene.fog = new THREE.Fog('#F4F0E8', 18, 34);
-    camera = new THREE.PerspectiveCamera(45, 1, .1, 100); camera.position.set(0, 13, 15.5);
+    camera = new THREE.PerspectiveCamera(45, 1, .1, 100); camera.position.set(0, 15, 18.5);
     controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .48; controls.minDistance = 2.5; controls.maxDistance = 22;
 
     scene.add(new THREE.HemisphereLight('#ffffff', '#cbbfa8', 1.1));
@@ -178,6 +179,18 @@ const hall = (() => {
         if (geo.isGroup) { geo.children.forEach(ch => { ch.material = m; ch.castShadow = true; }); geo.position.set(0, 0, 0); holder.add(geo); }
         else { const me = new THREE.Mesh(geo, m); me.castShadow = true; holder.add(me); }
       }
+      // המודל האדריכלי בזעיר: על משטח נמוך מאחורי הדגם הרעיוני
+      const def = ARCH[c.slug];
+      if (def) {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(1.7, .3, 1.7), mat('#E4DED1')); plate.position.set(0, .15, -2.2); plate.receiveShadow = true; g.add(plate);
+        const p0 = Object.fromEntries(def.params.map(q => [q.k, q.v]));
+        const mini = def.build(p0, mat('#F7F4EE')); const box = new THREE.Box3().setFromObject(mini), sz = box.getSize(new THREE.Vector3());
+        const k = 1.45 / Math.max(sz.x, sz.z, sz.y * .8); mini.scale.setScalar(k);
+        mini.position.set(-(box.min.x + sz.x / 2) * k, .3, -2.2 - (box.min.z + sz.z / 2) * k);
+        mini.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.add(mini);
+        const ah = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.6, 1.8), new THREE.MeshBasicMaterial({ visible: false }));
+        ah.position.set(0, .8, -2.2); ah.userData.slug = c.slug; ah.userData.arch = true; g.add(ah); archHits.push(ah);
+      }
       const tag = label(c.name, '#23221F'); tag.position.y = 2.9; tag.scale.set(1.8, .45, 1); g.add(tag);
 
       const hit = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 3, 12), new THREE.MeshBasicMaterial({ visible: false }));
@@ -190,8 +203,8 @@ const hall = (() => {
       if (!cv._d || Math.hypot(e.clientX - cv._d[0], e.clientY - cv._d[1]) > 5) return;
       const r = cv.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      const hit = ray.intersectObjects(stations.map(s => s.hit))[0];
-      if (hit) location.hash = '#/hall/' + hit.object.userData.slug;
+      const hit = ray.intersectObjects([...stations.map(s => s.hit), ...archHits])[0];
+      if (hit) location.hash = '#/hall/' + hit.object.userData.slug + (hit.object.userData.arch ? '/arch' : '');
     });
     controls.addEventListener('start', () => { anim = null; });
     new ResizeObserver(resize).observe(document.getElementById('stage'));
@@ -238,12 +251,73 @@ const hall = (() => {
     document.querySelectorAll('.stations button').forEach(b => b.onclick = () => location.hash = '#/hall/' + b.dataset.s);
   }
 
+  function tabs(slug, arch) {
+    return `<div class="tabs" role="tablist">
+      <a role="tab" href="#/hall/${slug}" class="${arch ? '' : 'on'}">מודל רעיוני<small>הצורה המתמטית</small></a>
+      <a role="tab" href="#/hall/${slug}/arch" class="${arch ? 'on' : ''}">מודל אדריכלי<small>הבניין, במטרים</small></a></div>`;
+  }
+
+  function archCard(st, p) {
+    const c = st.c, f = FORCE[c.force.id], def = ARCH[c.slug];
+    const link = (c.models || []).find(m => m.id === def.modelId) || c.models?.[0];
+    const lm = chai.models.find(x => x.id === def.modelId);
+    return `${tabs(c.slug, true)}
+      <p class="force" style="color:${f.color}">${esc(c.name)} · ${f.name}</p>
+      <h2>${esc(def.name)}</h2>
+      <p class="latin">${esc(def.use)} · ${esc(def.context)}</p>
+      <p class="insight"><span>${esc(def.maxim)}</span></p>
+      <p>${esc(def.insight)}</p>
+      ${link ? `<h3>מהרעיון לבניין</h3><p>${esc(link.why)}</p>` : ''}
+      <h3>נתונים במרחב</h3>
+      <div class="metrics" id="metrics">${metricsHtml(def, p)}</div>
+      <h3>פרמטרים</h3>
+      <div class="sliders">${def.params.map(q => `
+        <label class="sl"><span class="sl-h"><b>${esc(q.label)}</b><output data-o="${q.k}">${fmtV(p[q.k], q)}</output></span>
+          <input type="range" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.k]}">
+          <small>${esc(q.why)}</small></label>`).join('')}</div>
+      <button class="btn" id="resetArch" type="button">החזרת ערכי המתכון</button>
+      ${lm?.limits?.length ? `<h3>מגבלות שמודל חי מסמן</h3><ul class="traits">${lm.limits.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+      <p class="src">מקור: המתכון <span dir="ltr">${esc(def.recipe)}</span> במודל חי. כאן הבניין ערום, בלי חומר ושמש.</p>
+      <div class="links">
+        ${lm ? `<a class="btn primary" href="${esc(lm.url)}" target="_blank" rel="noopener">פתיחה במודל חי: חומר, שמש ועונה</a>` : ''}
+      </div>`;
+  }
+  const fmtV = (v, q) => `${Number(v).toLocaleString('he-IL', { maximumFractionDigits: q.step < .01 ? 3 : q.step < 1 ? 2 : 0 })}${q.unit ? ' ' + q.unit : ''}`;
+  const metricsHtml = (def, p) => def.metrics(p).map(m => `<div class="mt${m.warn ? ' warn' : ''}"><small>${esc(m.label)}</small><b>${esc(m.v)}<i>${esc(m.unit)}</i></b>${m.note ? `<span>${esc(m.note)}</span>` : ''}</div>`).join('');
+
+  function showArch(st) {
+    const def = ARCH[st.slug]; if (!def) return false;
+    if (!site) site = createSite(document.getElementById('site'));
+    const p = archState[st.slug] ||= Object.fromEntries(def.params.map(q => [q.k, q.v]));
+    setMode(true);
+    site.show(def, p, 'animate');
+    const panel = document.getElementById('panel'); panel.innerHTML = archCard(st, p); panel.scrollTop = 0;
+    let pending = false;
+    panel.querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => {
+      const q = def.params.find(x => x.k === inp.dataset.k); p[q.k] = Number(inp.value);
+      panel.querySelector(`[data-o="${q.k}"]`).textContent = fmtV(p[q.k], q);
+      if (pending) return; pending = true;
+      requestAnimationFrame(() => { pending = false; site.show(def, p, false); document.getElementById('metrics').innerHTML = metricsHtml(def, p); });
+    });
+    panel.querySelector('#resetArch').onclick = () => { delete archState[st.slug]; showArch(st); };
+    return true;
+  }
+
+  function setMode(arch) {
+    document.getElementById('c').hidden = arch; document.getElementById('site').hidden = !arch;
+    document.getElementById('legend').hidden = arch;
+    document.getElementById('stageTag').innerHTML = arch ? '<b>מודל אדריכלי</b> · קנה מידה אמיתי · דמות 1.75 מ\'' : '';
+    document.getElementById('stageTag').hidden = !arch;
+    document.getElementById('hint').textContent = arch ? 'גוררים כדי להסתובב, גלגלת לקרבה. המחוונים משנים את הבניין' : 'גוררים כדי להסתובב, גלגלת לקרבה, לחיצה על דגם כדי לגשת אליו';
+    if (arch) site?.resize(); else resize();
+  }
+
   function card(st) {
     const c = st.c, f = FORCE[c.force.id], ex = EXHIBIT[c.slug];
     const mods = (c.models || []).map(m => ({ ...m, live: chai.models.find(x => x.id === m.id) })).filter(m => m.live);
     const lm = mods[0]?.live;
     const ask = ex?.ask || ASK[c.slug];
-    return `
+    return `${ARCH[c.slug] ? tabs(c.slug, false) : ''}
       <p class="force" style="color:${f.color}">${f.name} · ${f.q}</p>
       <h2>${esc(c.name)}</h2>
       <p class="latin">${esc(c.latin)} · ${esc(c.architecturalName)}</p>
@@ -266,6 +340,7 @@ const hall = (() => {
         <p>${esc(mods[0].why)}</p>
         <ul class="traits">${lm.traits.slice(0, 3).map(t => `<li><b>${esc(t.label)}</b>: ${esc(t.space)}</li>`).join('')}</ul>` : ''}
       ${c.slug === 'integral' ? `<p class="src">על הבמה: הדגם להדפסה מהריפו של המוזיאון, f(x) = sin(x) + 1.5, בין 0 ל-2π.</p>` : `<p class="src">על הבמה: הדמיה של המודל. דגם להדפסה עוד לא קיים.</p>`}
+      ${ARCH[c.slug] ? `<a class="next" href="#/hall/${c.slug}/arch"><small>המודל האדריכלי</small><b>${esc(ARCH[c.slug].name)}</b><span>${esc(ARCH[c.slug].use)}, במטרים, עם פרמטרים ונתונים במרחב</span></a>` : ''}
       ${ask ? `<div class="ask"><small>שאלת הביקור${ex ? '' : ' · טיוטה'}</small>${esc(ask)}</div>` : ''}
       <div class="links">
         <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">הכתבה המלאה</a>
@@ -277,10 +352,12 @@ const hall = (() => {
   return {
     async init(d, ch) { data = d; chai = ch; },
     start() { if (!ready) { build(); legend(); ready = true; } else resize(); },
-    overview() { intro(); fly(new THREE.Vector3(0, 13, 15.5), new THREE.Vector3(0, .6, 0), false); },
-    focus(slug) {
+    overview() { setMode(false); intro(); fly(new THREE.Vector3(0, 15, 18.5), new THREE.Vector3(0, .6, 0), false); },
+    focus(slug, arch) {
       const st = stations.find(s => s.slug === slug); if (!st) return this.overview();
       sel = slug;
+      if (arch && showArch(st)) return;
+      setMode(false);
       document.querySelectorAll('#legend button').forEach(b => b.classList.toggle('on', b.dataset.f === st.c.force.id));
       const dir = st.pos.clone().normalize();
       fly(st.pos.clone().sub(dir.multiplyScalar(4.2)).add(new THREE.Vector3(0, 2.6, 0)), st.pos.clone().add(new THREE.Vector3(0, 1.5, 0)));
@@ -296,6 +373,7 @@ function fillDocs(d, chai, live) {
     [true, `ידע עם מקור לשש התחנות: כלל, תקדים, עיר, ציטוט והייקו, ${live.musag ? 'נמשך חי' : 'מעותק מקומי'} ממושג מתמטי.`],
     [true, `מודל חי לכל תחנה מתוך ${chai.models.length} מודלים, ${live.chai ? 'נמשך חי' : 'מעותק מקומי'}.`],
     [true, 'אולם תלת־ממדי: מסלול מעגלי בשלוש גזרות, לחיצה על דגם פותחת את הכרטיס.'],
+    [true, 'מודל אדריכלי לכל תחנה: 6 מתוך 6, מהמתכונים של מודל חי, עם פרמטרים ונתונים במרחב.'],
     [done === 6, `דגמים להדפסה: ${done} מתוך 6 (אינטגרל). חסרים קבצי STL לחמישה מושגים.`],
     [false, 'כרטיסי פרשנות: 1 מתוך 6. לחמש התחנות האחרות יש שאלת ביקור בטיוטה.'],
     [false, 'תיק לאוצר: מידות אולם, תקציב, לוח זמנים ומפרט מסכים, עוד לא נכתבו.'],
