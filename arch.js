@@ -71,15 +71,21 @@ function ribbon(fh, ratio, y) {
 
 // קליפה בעובי אחיד סביב משטח פרמטרי f(u,v), עם מסכה שמשאירה רק את מה שבנוי.
 // אותו עיקרון כמו bare.mode shell במודל חי: היסט לאורך הנורמל לשני הצדדים, ושפה סוגרת בכל פתח.
-function shell(f, nu, nv, t, keep, { closedU = false, closedV = true } = {}) {
+// seam: במשטח שנסגר ב-u עם היפוך או הזזה של v (קליין, מביוס), איזה תא j נמצא מעבר לתפר
+function shell(f, nu, nv, t, keep, { closedU = false, closedV = true, seam = null } = {}) {
   const P = []; for (let i = 0; i <= nu; i++) { const row = []; for (let j = 0; j <= nv; j++) row.push(f(i / nu, j / nv)); P.push(row); }
   const at = (i, j) => { if (closedV) j = (j + nv) % nv; if (closedU) i = (i + nu) % nu; i = Math.min(nu, Math.max(0, i)); j = Math.min(nv, Math.max(0, j)); return P[i][j]; };
+  // הנורמל מהפונקציה עצמה ולא משכני הרשת: כך הוא רציף גם בתפר של משטח סגור או חד־צדדי (מביוס, קליין),
+  // ושני צדי התפר נפגשים באותן נקודות. זה מה שהופך את הקליפה לגוף אטום להדפסה.
+  const eps = 1e-4;
   const N = P.map((row, i) => row.map((p, j) => {
-    const du = at(i + 1, j).clone().sub(at(i - 1, j)), dv = at(i, j + 1).clone().sub(at(i, j - 1));
-    const n = du.cross(dv); return n.lengthSq() > 1e-12 ? n.normalize() : new THREE.Vector3(0, 1, 0);
+    const u = i / nu, v = j / nv;
+    const w = x => (closedV ? ((x % 1) + 1) % 1 : x); // v מחזורי: הפונקציה מוגדרת רק ב-[0,1)
+    const du = f(u + eps, w(v)).sub(f(u - eps, w(v))), dv = f(u, w(v + eps)).sub(f(u, w(v - eps)));
+    const n = du.cross(dv); return n.lengthSq() > 1e-18 ? n.normalize() : new THREE.Vector3(0, 1, 0);
   }));
   const kept = []; for (let i = 0; i < nu; i++) { kept.push([]); for (let j = 0; j < nv; j++) kept[i].push(keep((i + .5) / nu, (j + .5) / nv, P[i][j])); }
-  const isKept = (i, j) => { if (closedU) i = (i + nu) % nu; if (closedV) j = (j + nv) % nv; return i >= 0 && j >= 0 && i < nu && j < nv && kept[i][j]; };
+  const isKept = (i, j) => { if (closedU) { if (seam && (i < 0 || i >= nu)) j = seam(j); i = (i + nu) % nu; } if (closedV) j = (j + nv) % nv; return i >= 0 && j >= 0 && i < nu && j < nv && kept[i][j]; };
   const pos = [], h = t / 2;
   const o = (i, j) => P[i][j].clone().addScaledVector(N[i][j], h), n = (i, j) => P[i][j].clone().addScaledVector(N[i][j], -h);
   const quad = (a, b, c, d) => { pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z); };
@@ -283,7 +289,10 @@ export const ARCH = {
       // הרצפה: רצועה אופקית בתוך הצינור, ברוחב המיתר במפלס שנבחר
       const fp = []; for (let i = 0; i <= nu; i++) { const f = this.frame(p, i / nu), y = f.c.y + p.floor * f.r, w = f.r * Math.sqrt(1 - p.floor ** 2) - p.wall / 2; fp.push([f.c.clone().addScaledVector(f.N, -w).setY(y), f.c.clone().addScaledVector(f.N, w).setY(y)]); }
       const pos = []; const q = (a, b, c, d) => pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z);
-      for (let i = 0; i < nu; i++) { const [a, b] = fp[i], [c, d] = fp[i + 1]; q(a, c, d, b); const dn = v => v.clone().setY(v.y - .25); q(dn(a), dn(b), dn(d), dn(c)); }
+      // לוח סגור בעובי 0.25 מ': פני הרצפה, התחתית, שני הצדדים ושני הקצוות
+      const dn = v => v.clone().setY(v.y - .25);
+      for (let i = 0; i < nu; i++) { const [a, b] = fp[i], [c, d] = fp[i + 1]; q(a, c, d, b); q(dn(a), dn(b), dn(d), dn(c)); q(a, dn(a), dn(c), c); q(b, d, dn(d), dn(b)); }
+      { const [a, b] = fp[0], [c, d] = fp[nu]; q(a, b, dn(b), dn(a)); q(c, dn(c), dn(d), d); }
       const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.computeVertexNormals();
       return assemble([], [], mats, [meshOf(geo, mats.solid), meshOf(fg, mats.solid)]);
     },
@@ -333,7 +342,7 @@ export const ARCH = {
         if (!short) return true;
         if (inPassage(u, p.passages, 3 / L)) return false;
         return Math.abs(y) > p.openings * Hh;
-      }, { closedU: true, closedV: true });
+      }, { closedU: true, closedV: true, seam: j => (j + (Math.round(p.twist) % 2 ? 32 : 0)) % 64 });
       return assemble([], [], mats, [meshOf(geo, mats.solid)]);
     },
     metrics(p) {
@@ -449,7 +458,7 @@ export const ARCH = {
         if (inPassage(u, p.passages, 2.4 / L) && P.y < 2.6) return false;
         const d = Math.abs(v - .25); if (p.openings > 0 && d < p.openings * .08) return false;
         return true;
-      }, { closedU: true, closedV: true });
+      }, { closedU: true, closedV: true, seam: j => 71 - j });
       return assemble([], [], mats, [meshOf(geo, mats.solid)]);
     },
     metrics(p) {

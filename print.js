@@ -31,7 +31,7 @@ export function analyze(pos) {
   for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const v = pos[i + k]; if (v < min[k]) min[k] = v; if (v > max[k]) max[k] = v; }
   const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
   // נפח בסימן (משפט הדיברגנץ), שטח, ושטח שנוטה מעבר ל-45° כלפי מטה ולא נח על המגש
-  let vol = 0, area = 0, over = 0;
+  let vol = 0, area = 0, over = 0, bridge = 0;
   const cosLim = Math.cos(THREE.MathUtils.degToRad(90 - OVERHANG_DEG)) * -1; // n_z < -sin(45°)
   const tol = Math.max(size[2] * 1e-4, 0.05);
   const flags = new Uint8Array(n);
@@ -44,7 +44,7 @@ export function analyze(pos) {
     const L = Math.hypot(nx, ny, nz); if (!L) continue;
     const a = L / 2; area += a;
     const onBed = Math.max(az, bz, cz) - min[2] < tol;
-    if (nz / L < cosLim && !onBed) { over += a; flags[t] = 1; }
+    if (nz / L < cosLim && !onBed) { over += a; flags[t] = 1; if (nz / L < -.985) { bridge += a; flags[t] = 2; } }
   }
   // פנים שפונה מטה ויושב על פנים שפונה מעלה באותו גובה (גוש על לוח בסיס) נתמך, ואינו תלוי
   const up = new Map(), zKey = z => Math.round(z / tol);
@@ -69,10 +69,10 @@ export function analyze(pos) {
     if (cand.some(u => inside(u, px, py))) {
       flags[t] = 0;
       const ux = pos[o + 3] - pos[o], uy = pos[o + 4] - pos[o + 1], vx = pos[o + 6] - pos[o], vy = pos[o + 7] - pos[o + 1];
-      over -= Math.abs(ux * vy - uy * vx) / 2;
+      const da = Math.abs(ux * vy - uy * vx) / 2; over -= da; bridge -= da;
     }
   }
-  over = Math.max(0, over);
+  over = Math.max(0, over); bridge = Math.max(0, Math.min(bridge, over));
   // אטימות: כל קצה צריך להופיע פעם אחת בכל כיוון. הקודקודים מאוחדים ברזולוציה של מיקרון.
   const key = (o) => `${Math.round(pos[o] * 1000)},${Math.round(pos[o + 1] * 1000)},${Math.round(pos[o + 2] * 1000)}`;
   const ids = new Map(); const vid = new Uint32Array(n * 3);
@@ -84,7 +84,7 @@ export function analyze(pos) {
     edges.set(k, (edges.get(k) || 0) + s);
   }
   let open = 0; for (const s of edges.values()) if (s !== 0) open++;
-  return { triangles: n, min, max, size, volume: Math.abs(vol), inverted: vol < 0, area, overhang: over, overhangFlags: flags, open };
+  return { triangles: n, min, max, size, volume: Math.abs(vol), inverted: vol < 0, area, overhang: over, bridge, steep: Math.max(0, over - bridge), overhangFlags: flags, open };
 }
 
 // ---------- קריאת קבצים ----------
@@ -203,12 +203,12 @@ function report() {
   const a = info, [X, Y, Z] = a.size;
   const fits = X <= BED.x && Y <= BED.y && Z <= BED.z;
   const fitsTurned = !fits && Y <= BED.x && X <= BED.y && Z <= BED.z;
-  const overPct = a.area ? (100 * a.overhang) / a.area : 0;
+  const overPct = a.area ? (100 * a.steep) / a.area : 0, bridgePct = a.area ? (100 * a.bridge) / a.area : 0;
   const grams = (a.volume / 1000) * PLA;
   const rows = [
     [fits, 'נכנס למגש', `עד ${BED.x} מ"מ בכל כיוון, והדגם ${nf(Math.max(X, Y, Z))} מ"מ בצלע הארוכה`, fits ? '' : fitsTurned ? 'מסובבים את הדגם ב-90° על המגש.' : 'מקטינים את הדגם ב-Bambu Studio, או מפרקים אותו לחלקים.'],
     [a.open === 0 && !a.inverted, 'גוף אטום', a.open === 0 ? (a.inverted ? 'הנורמלים הפוכים' : 'אין קצוות פתוחים') : `${nf(a.open)} קצוות פתוחים`, a.open || a.inverted ? 'מריצים "תיקון רשת" ב-Bambu Studio לפני הפריסה.' : ''],
-    [overPct < 5, 'תמיכות', overPct < 0.05 ? 'אין שטח תלוי' : `${nf(overPct, 1)}% מהשטח תלוי מעבר ל-${OVERHANG_DEG}°, מסומן בכתום`, overPct >= 5 ? 'מפעילים תמיכות עץ (tree), או מסובבים את הדגם כך שפחות שטח יתלה.' : ''],
+    [overPct < 5, 'תמיכות', (overPct < 0.05 ? 'אין שטח משופע תלוי' : `${nf(overPct, 1)}% מהשטח משופע ותלוי מעבר ל-${OVERHANG_DEG}°`) + (bridgePct >= 0.05 ? `, ו-${nf(bridgePct, 1)}% תקרות אופקיות (גשרים)` : '') + '. מסומן בכתום', overPct >= 5 ? 'מפעילים תמיכות עץ (tree), או מסובבים את הדגם כך שפחות שטח יתלה.' : bridgePct >= 0.05 ? 'תקרה קצרה Bambu Studio מגשר בלי תמיכה. בתקרה רחבה מפעילים תמיכות.' : ''],
   ];
   document.getElementById('pReport').innerHTML = `
     <h3>${esc(a.name)}</h3>
@@ -240,9 +240,13 @@ async function load(name, getBuf) {
   }
 }
 
+let pendingFile = null;
 export const printScreen = {
+  // קובץ שנשלח ממסך אחר (המודל האדריכלי), נבדק כשהמסך נפתח
+  inspect(name, buf) { pendingFile = { name, buf }; if (ready) this.takePending(); },
+  takePending() { if (!pendingFile) return; const { name, buf } = pendingFile; pendingFile = null; load(name, async () => buf); },
   start() {
-    if (ready) { resize(); return; }
+    if (ready) { resize(); this.takePending(); return; }
     ready = true;
     build();
     const input = document.getElementById('pFile'), drop = document.getElementById('pDrop');
@@ -259,5 +263,6 @@ export const printScreen = {
     const s = document.getElementById('pLayer'); s.oninput = () => setLayer(+s.value);
     document.getElementById('pPlay').onclick = play;
     document.getElementById('pOver').onchange = e => { if (overMesh) overMesh.visible = e.target.checked; };
+    this.takePending();
   },
 };
