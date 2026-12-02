@@ -28,6 +28,12 @@ const EXHIBIT = {
     ask: 'אם זה היה ביתך, באיזה חלק של הגל היית בוחר לחיות? בשיא, גג גבוה ומרווח. בשפל, תקרה נמוכה וחמימה.',
     askFrom: 'מכרטיס הפרשנות',
   },
+  // דגמים להדפסה מהמתכון של מודל חי, בצינור ההדפסה שלו: גוף אטום, דופן של 2 מ"מ לפחות, 150 מ"מ בצלע הארוכה
+  'golden-ratio': { stl: 'models/golden-ratio/golden_ratio_model.stl', threeMf: 'models/golden-ratio/golden_ratio_model.3mf', print: 'מגדל הסליל של יחס הזהב, 72 × 70 × 150 מ"מ, כ-43 גרם' },
+  prime: { stl: 'models/prime/prime_model.stl', threeMf: 'models/prime/prime_model.3mf', print: 'חורשת הראשוניים של אולם, 156 × 156 × 23 מ"מ, כ-101 גרם' },
+  mobius: { stl: 'models/mobius/mobius_model.stl', threeMf: 'models/mobius/mobius_model.3mf', print: 'גשר הסרט של מביוס, 145 × 150 × 29 מ"מ, כ-17 גרם' },
+  entropy: { stl: 'models/entropy/entropy_model.stl', threeMf: 'models/entropy/entropy_model.3mf', print: 'קיר ההילוך המקרי, 156 × 150 × 24 מ"מ, כ-90 גרם' },
+  oxymoron: { stl: 'models/oxymoron/oxymoron_model.stl', threeMf: 'models/oxymoron/oxymoron_model.3mf', print: 'ביתן בקבוק קליין, 141 × 150 × 49 מ"מ, כ-141 גרם' },
 };
 // שאלות ביקור: טיוטה לאישור, עד שייכתב כרטיס לכל תחנה
 const ASK = {
@@ -352,13 +358,14 @@ const hall = (() => {
         <p><b>${esc(lm.name_he)}</b><span class="tag">${mods[0].relation === 'same' ? 'אותו מושג' : 'מושג קרוב'}</span></p>
         <p>${esc(mods[0].why)}</p>
         <ul class="traits">${lm.traits.slice(0, 3).map(t => `<li><b>${esc(t.label)}</b>: ${esc(t.space)}</li>`).join('')}</ul>` : ''}
-      ${c.slug === 'integral' ? `<p class="src">על הבמה: הדגם להדפסה מהריפו של המוזיאון, f(x) = sin(x) + 1.5, בין 0 ל-2π.</p>` : `<p class="src">על הבמה: הדמיה של המודל. דגם להדפסה עוד לא קיים.</p>`}
+      ${c.slug === 'integral' ? `<p class="src">על הבמה: הדגם להדפסה מהריפו של המוזיאון, f(x) = sin(x) + 1.5, בין 0 ל-2π.</p>` : `<p class="src">על הבמה: הדמיה של המודל.${ex?.print ? ` הדגם להדפסה: ${esc(ex.print)}.` : ' דגם להדפסה עוד לא קיים.'}</p>`}
       ${ARCH[c.slug] ? `<a class="next" href="#/hall/${c.slug}/arch"><small>המודל האדריכלי</small><b>${esc(ARCH[c.slug].name)}</b><span>${esc(ARCH[c.slug].use)}, במטרים, עם פרמטרים ונתונים במרחב</span></a>` : ''}
-      ${ask ? `<div class="ask"><small>שאלת הביקור${ex ? '' : ' · טיוטה'}</small>${esc(ask)}</div>` : ''}
+      ${ask ? `<div class="ask"><small>שאלת הביקור${ex?.ask ? '' : ' · טיוטה'}</small>${esc(ask)}</div>` : ''}
       <div class="links">
         <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">הכתבה המלאה</a>
         ${lm ? `<a class="btn" href="${esc(lm.url)}" target="_blank" rel="noopener">המסך הפרמטרי</a>` : ''}
         ${ex?.stl ? `<a class="btn" href="${ex.stl}" download>קובץ STL להדפסה</a>` : ''}
+        ${ex?.threeMf ? `<a class="btn" href="${ex.threeMf}" download>3MF ל-Bambu Studio</a>` : ''}
       </div>`;
   }
 
@@ -387,7 +394,7 @@ function fillDocs(d, chai, live) {
     [true, `מודל חי לכל תחנה מתוך ${chai.models.length} מודלים, ${live.chai ? 'נמשך חי' : 'מעותק מקומי'}.`],
     [true, 'אולם תלת־ממדי: מסלול מעגלי בשלוש גזרות, לחיצה על דגם פותחת את הכרטיס.'],
     [true, 'מודל אדריכלי לכל תחנה: 6 מתוך 6. בניין עם חלל, מהמתכון של מודל חי, עם DNA של בניין (קומות, קירות, מעברים, פתחים), חתך ונתונים במרחב.'],
-    [done === 6, `דגמים להדפסה: ${done} מתוך 6 (אינטגרל). חסרים קבצי STL לחמישה מושגים.`],
+    [done === 6, `דגמים להדפסה: ${done} מתוך 6. STL ו-3MF בתיקייה models/<מושג>/, עם המתכון שממנו נבנו.`],
     [false, 'כרטיסי פרשנות: 1 מתוך 6. לחמש התחנות האחרות יש שאלת ביקור בטיוטה.'],
     [false, 'תיק לאוצר: מידות אולם, תקציב, לוח זמנים ומפרט מסכים, עוד לא נכתבו.'],
   ];
