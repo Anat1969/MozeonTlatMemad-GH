@@ -132,3 +132,41 @@ b{font-weight:700}
 [hidden]{display:none!important}
 .sl small em{font-style:normal;color:var(--gold);font-weight:500;white-space:nowrap}
 .sl.cut{background:var(--stone);padding:10px 12px;margin:14px 0 4px}
+
+/* בדיקת הדפסה: אותו גריד כמו האולם, הדגם במוקד והדוח בטור */
+.print{flex-direction:row}
+#printStage{position:relative;flex:1.618 1 0;min-width:0}
+#printCanvas{display:block;width:100%;height:100%;cursor:grab}
+.drop{display:flex;flex-direction:column;align-items:center;gap:2px;padding:22px 16px;background:var(--stone);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;text-align:center;transition:box-shadow .12s,background .12s}
+.drop:hover,.drop.over{background:#ece6da;box-shadow:inset 0 0 0 2px var(--gold)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop b{font:700 19px var(--f-head)}
+.drop span{font-size:14px;color:var(--mute)}
+.picks-label{margin:14px 0 6px!important;font-size:14px;color:var(--mute)}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.picks button{border:0;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.08),0 3px 10px rgba(0,0,0,.05);padding:9px 6px;font:500 14px var(--f-body);color:var(--ink);cursor:pointer}
+.picks button:hover{background:#fff;transform:translateY(-1px)}
+.pstatus{font-size:14px;color:var(--change);min-height:1em;margin:10px 0 0!important}
+#pLayer{width:100%;accent-color:var(--gold)}
+.layer-out{font-size:15px;font-variant-numeric:tabular-nums}
+.sim-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sim-row .btn{font-size:15px;padding:9px 16px}
+.toggle{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.toggle input{accent-color:var(--change)}
+#pReport h3{font:700 20px var(--f-head);color:var(--ink);margin:22px 0 8px}
+.pfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;margin:0 0 12px}
+.pfacts dt{font-size:13px;color:var(--mute)}
+.pfacts dd{margin:0;font:700 19px var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pfacts small{font-weight:400;font-size:13px;color:var(--mute)}
+.pchecks{list-style:none;padding:0;margin:0}
+.pchecks li{padding:8px 0;box-shadow:0 1px 0 var(--line)}
+.pchecks li span{display:inline-block;min-width:52px;font:700 13px var(--f-body);padding:2px 8px;margin-inline-end:8px;text-align:center;background:var(--flow);color:#fff}
+.pchecks li[data-ok="false"] span{background:var(--change)}
+.pchecks li small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.print .note{font-size:13px;color:var(--mute);margin-top:12px}
+@media (max-width:820px){
+  .print{flex-direction:column}
+  #printStage{flex:none;height:min(58vh,420px)}
+  .print .panel{max-width:none;flex:1}
+  .pfacts{grid-template-columns:repeat(2,1fr)}
+}
