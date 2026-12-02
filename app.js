@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import { ARCH, createSite, recipeValues, toSTL, LIMITS } from './arch.js';
+import { printScreen } from './print.js';
 
 // ---------- מקורות: גשר חי, ועותק מקומי כגיבוי ----------
 const SRC = {
@@ -45,14 +46,16 @@ const ASK = {
 };
 
 // ---------- ניתוב ----------
-const screens = ['cover', 'hall', 'vision', 'sources'];
+const screens = ['cover', 'hall', 'vision', 'sources', 'print'];
 function route() {
   const h = location.hash.replace('#/', '') || 'cover';
   const [name, arg, mode] = h.split('/');
   const s = screens.includes(name) ? name : 'cover';
   screens.forEach(id => document.getElementById(id).classList.toggle('on', id === s));
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === s));
+  document.querySelector('[data-nav].on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (s === 'hall') { hall.start(); if (arg) hall.focus(arg, mode === 'arch'); else hall.overview(); }
+  if (s === 'print') printScreen.start();
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

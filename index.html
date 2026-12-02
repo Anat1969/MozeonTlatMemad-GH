@@ -23,6 +23,7 @@
     <a href="#/hall" data-nav="hall">האולם</a>
     <a href="#/vision" data-nav="vision">החזון</a>
     <a href="#/sources" data-nav="sources">המקורות</a>
+    <a href="#/print" data-nav="print">בדיקת הדפסה</a>
   </nav>
   <ai-menu></ai-menu>
 </header>
@@ -99,6 +100,37 @@
     <h2>כל משפט באולם נשען על מקור שאפשר לבדוק.</h2>
     <div id="srcList"></div>
   </article>
+</section>
+
+<!-- בדיקת הדפסה -->
+<section id="print" class="screen print">
+  <div id="printStage"><canvas id="printCanvas"></canvas>
+    <div class="hint">גוררים כדי להסתובב, גלגלת לקרבה. המגש: Bambu Lab P2S, 256 × 256 מ"מ</div>
+  </div>
+  <aside class="panel">
+    <p class="kicker">בדיקת הדפסה</p>
+    <h2>לפני שמדפיסים</h2>
+    <p class="insight"><span>רואים על המגש מה ייצא, שכבה אחרי שכבה.</span></p>
+    <p>מעלים קובץ <b>STL</b> או <b>3MF</b>. הקובץ נקרא בדפדפן בלבד, ולא נשלח לשום מקום.</p>
+    <label class="drop" id="pDrop">
+      <input type="file" id="pFile" accept=".stl,.3mf">
+      <b>בחירת קובץ</b>
+      <span>או גוררים אותו לכאן</span>
+    </label>
+    <p class="picks-label">או דגם מהתערוכה:</p>
+    <div class="picks" id="pPicks"></div>
+    <p class="pstatus" id="pStatus" role="status"></p>
+    <div id="pSim" hidden>
+      <h3>הדמיית ההדפסה</h3>
+      <input type="range" id="pLayer" min="0" max="1" value="1" step="1" aria-label="גובה ההדפסה, בשכבות">
+      <p class="layer-out" id="pLayerOut"></p>
+      <div class="sim-row">
+        <button class="btn primary" type="button" id="pPlay">הפעלת ההדפסה</button>
+        <label class="toggle"><input type="checkbox" id="pOver" checked> סימון אזורים שצריכים תמיכה</label>
+      </div>
+    </div>
+    <div id="pReport" hidden></div>
+  </aside>
 </section>
 
 <script type="module" src="app.js"></script>
