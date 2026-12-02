@@ -4,6 +4,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import { ARCH, createSite, recipeValues, toSTL, LIMITS } from './arch.js';
 import { printScreen } from './print.js';
+import { PRINT_PARAMS, printDefaults, printGroup, printFile, loadSaved, saveState, clearSaved, fitScale } from './archprint.js';
 
 // ---------- מקורות: גשר חי, ועותק מקומי כגיבוי ----------
 const SRC = {
@@ -117,7 +118,7 @@ const BUILD = {
 
 // ---------- האולם ----------
 const hall = (() => {
-  let archHits = [], site = null, archState = {}, ready = false, renderer, scene, camera, controls, ray = new THREE.Raycaster(), stations = [], data, chai, anim = null, sel = null;
+  let archHits = [], site = null, archState = {}, archView = 'building', ready = false, renderer, scene, camera, controls, ray = new THREE.Raycaster(), stations = [], data, chai, anim = null, sel = null;
   const RADIUS = 6.2;
 
   function mat(color, opts = {}) { return new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .05, side: THREE.DoubleSide, ...opts }); }
@@ -243,8 +244,10 @@ const hall = (() => {
 
   function legend() {
     const el = document.getElementById('legend');
-    el.innerHTML = Object.entries(FORCE).map(([id, f]) => `<button data-f="${id}"><i style="background:${f.color}"></i>${f.name}: ${f.q}</button>`).join('');
-    el.querySelectorAll('button').forEach(b => b.onclick = () => {
+    el.innerHTML = Object.entries(FORCE).map(([id, f]) => `<button data-f="${id}"><i style="background:${f.color}"></i>${f.name}: ${f.q}</button>`).join('')
+      + `<div class="zoom" role="group" aria-label="זום לדגם"><p class="q">זום לדגם</p>${ORDER.map(slug => { const st = stations.find(x => x.slug === slug); if (!st) return ''; const f = FORCE[st.c.force.id]; return `<button data-z="${slug}"><i style="background:${f.color}"></i>${esc(st.c.name)}</button>`; }).join('')}<button data-z="">מבט על האולם</button></div>`;
+    el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { location.hash = b.dataset.z ? '#/hall/' + b.dataset.z : '#/hall'; });
+    el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
       const first = stations.find(s => s.c.force.id === b.dataset.f); if (first) location.hash = '#/hall/' + first.slug;
     });
   }
@@ -291,37 +294,81 @@ const hall = (() => {
         return `<label class="sl"><span class="sl-h"><b>${esc(q.label)}</b><output data-o="${q.k}">${fmtV(p[q.k], q)}</output></span>
           <input type="range" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.k]}">
           <small>${esc(q.why)}${diff ? ` <em>במתכון: ${fmtV(r, q)}</em>` : ''}</small></label>`; }).join('')}</div>`).join('')}
-      <div class="links"><button class="btn" id="resetArch" type="button">החזרת ערכי ההתחלה</button><button class="btn" id="stlArch" type="button">STL להדפסה, 1:200</button></div>
+      <h3>הדפסה: מבנה מזוקק</h3>
+      <p class="src">אותו בניין, בלי חלונות ועל לוח בסיס, וכל קיר, תקרה ועמוד בעובי שהמדפסת מניחה. הבדיקה רצה על הקובץ עצמו.</p>
+      <div class="viewsw" role="group" aria-label="מה רואים">
+        <button type="button" data-view="building" class="${archView === 'print' ? '' : 'on'}">הבניין</button>
+        <button type="button" data-view="print" class="${archView === 'print' ? 'on' : ''}">הדגם להדפסה</button></div>
+      <div class="sliders">${PRINT_PARAMS.map(q => `<label class="sl"><span class="sl-h"><b>${esc(q.label)}</b><output data-o="${q.k}">${fmtV(p[q.k], q)}</output></span>
+          <input type="range" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.k]}">
+          <small>${esc(q.why)}</small></label>`).join('')}</div>
+      <div class="printcheck" id="archPrint" aria-live="polite"><p class="src">בודק את הקובץ…</p></div>
+      <div class="links">
+        <button class="btn primary" id="saveArch" type="button">שמירת התיקונים</button>
+        <button class="btn" id="stlArch" type="button">הורדת STL להדפסה</button>
+        <button class="btn" id="checkArch" type="button">בדיקה חוזרת במסך ההדפסה</button>
+        <button class="btn" id="resetArch" type="button">החזרת ערכי ההתחלה</button></div>
+      <p class="src" id="savedArch">${savedNote(c.slug)}</p>
       ${lm?.limits?.length ? `<h3>מגבלות שמודל חי מסמן</h3><ul class="traits">${lm.limits.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
       <p class="src">מקור: המתכון <span dir="ltr">${esc(lm?.architecture?.example || def.recipe)}</span> במודל חי${lm?.architecture ? ', נקרא חי מהגשר' : ''}. כאן הבניין ערום, בלי חומר ושמש.</p>
       <div class="links">
         ${lm ? `<a class="btn primary" href="${esc(lm.url)}" target="_blank" rel="noopener">פתיחה במודל חי: חומר, שמש ועונה</a>` : ''}
       </div>`;
   }
-  const fmtV = (v, q) => q.pct ? `${Math.round(v * 100)}%${q.unit ? ' ' + q.unit : ''}` : `${Number(v).toLocaleString('he-IL', { maximumFractionDigits: q.step < .01 ? 3 : q.step < 1 ? 2 : 0 })}${q.unit ? ' ' + q.unit : ''}`;
+  const fmtV = (v, q) => q.ratio ? `1:${Math.round(v)}` : q.toggle ? q.toggle[Math.round(v)] : q.pct ? `${Math.round(v * 100)}%${q.unit ? ' ' + q.unit : ''}` : `${Number(v).toLocaleString('he-IL', { maximumFractionDigits: q.step < .01 ? 3 : q.step < 1 ? 2 : 0 })}${q.unit ? ' ' + q.unit : ''}`;
+  const savedNote = slug => { const at = loadSaved()[slug]?.at; return at ? `נשמר בדפדפן הזה, ${new Date(at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}. בפעם הבאה הבניין ייפתח עם התיקונים.` : 'התיקונים לא נשמרו עדיין. "שמירת התיקונים" שומר אותם בדפדפן הזה.'; };
+  const printCheckHtml = (f, p) => {
+    const a = f.analysis, ok = f.checks.every(c => c.ok);
+    return `<p class="pc-head"><span class="${ok ? 'ok' : 'miss'}">${ok ? 'מוכן להדפסה' : 'לבדוק לפני הדפסה'}</span> 1:${Math.round(p.pScale)} · ${Math.round(a.size[0])} × ${Math.round(a.size[1])} × ${Math.round(a.size[2])} מ"מ · כ-${Math.round((a.volume / 1000) * 1.24)} גרם PLA בגוף מלא</p>
+      <ol class="pchecks">${f.checks.map(c => `<li data-ok="${c.ok}"><span>${c.ok ? 'עובר' : 'לבדוק'}</span><b>${esc(c.label)}</b>: ${esc(c.value)}${!c.ok && c.fix ? `<small>${esc(c.fix)}</small>` : ''}</li>`).join('')}</ol>`;
+  };
   const metricsHtml = (def, p) => def.metrics(p).map(m => `<div class="mt${m.warn ? ' warn' : ''}"><small>${esc(m.label)}</small><b>${esc(m.v)}<i>${esc(m.unit)}</i></b>${m.note ? `<span>${esc(m.note)}</span>` : ''}</div>`).join('');
 
   function showArch(st) {
     const def = ARCH[st.slug]; if (!def) return false;
     if (!site) site = createSite(document.getElementById('site'));
-    const p = archState[st.slug] ||= Object.fromEntries(def.params.map(q => [q.k, q.v]));
+    const p = archState[st.slug] ||= { ...Object.fromEntries(def.params.map(q => [q.k, q.v])), ...printDefaults(), ...(loadSaved()[st.slug]?.p || {}) };
+    if (!loadSaved()[st.slug] && !p.fitted) { p.pScale = fitScale(def, p); p.fitted = true; }
+    const all = [...def.params, ...PRINT_PARAMS];
+    const view = () => (archView === 'print' ? { ...def, build: (q, m) => printGroup(def, q, m) } : def);
+    let checkTimer = null, last = null, dirty = false;
+    const check = () => { clearTimeout(checkTimer); checkTimer = setTimeout(async () => {
+      const out = document.getElementById('archPrint'); if (!out) return;
+      try { last = await printFile(def, p, new THREE.MeshStandardMaterial()); out.innerHTML = printCheckHtml(last, p); }
+      catch (e) { last = null; out.innerHTML = `<p class="src">הבדיקה נכשלה: ${esc(e.message)}. משנים ערך ובודקים שוב.</p>`; }
+    }, 250); };
+    const markDirty = () => { dirty = true; const el = document.getElementById('savedArch'); if (el) el.innerHTML = '<b>יש תיקונים שלא נשמרו.</b>'; };
     setMode(true);
-    site.show(def, p, 'animate');
+    site.show(view(), p, 'animate');
     const panel = document.getElementById('panel'); panel.innerHTML = archCard(st, p); panel.scrollTop = 0;
     let pending = false;
     panel.querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => {
-      const q = def.params.find(x => x.k === inp.dataset.k); p[q.k] = Number(inp.value);
+      const q = all.find(x => x.k === inp.dataset.k); if (!q) return; p[q.k] = Number(inp.value); markDirty();
       panel.querySelector(`[data-o="${q.k}"]`).textContent = fmtV(p[q.k], q);
       if (pending) return; pending = true;
-      requestAnimationFrame(() => { pending = false; site.show(def, p, false); document.getElementById('metrics').innerHTML = metricsHtml(def, p); });
+      requestAnimationFrame(() => { pending = false; site.show(view(), p, false); document.getElementById('metrics').innerHTML = metricsHtml(def, p); check(); });
     });
+    check();
+    panel.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+      archView = b.dataset.view; panel.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); site.show(view(), p, false);
+    });
+    panel.querySelector('#saveArch').onclick = () => {
+      const at = saveState(st.slug, p); dirty = false;
+      document.getElementById('savedArch').innerHTML = at ? savedNote(st.slug) : 'הדפדפן לא מאפשר לשמור. הורידו את הקובץ כדי לשמור את הגרסה.';
+    };
+    const fileName = () => `${st.slug}-${def.recipe}-1-${Math.round(p.pScale)}.stl`;
+    panel.querySelector('#checkArch').onclick = async () => {
+      const f = last || await printFile(def, p, new THREE.MeshStandardMaterial());
+      printScreen.inspect(`${def.name} · ${fileName()}`, f.buf); location.hash = '#/print';
+    };
     site.setCut(1);
     panel.querySelector('#cutArch').oninput = e => { const f = Number(e.target.value); site.setCut(f); panel.querySelector('#cutOut').textContent = f >= .999 ? 'בלי חתך' : Math.round(f * 100) + '% מהרוחב'; };
-    panel.querySelector('#stlArch').onclick = () => {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(toSTL(site.current()));
-      a.download = `${def.recipe}-1-200.stl`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    panel.querySelector('#stlArch').onclick = async () => {
+      const f = last || await printFile(def, p, new THREE.MeshStandardMaterial());
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob);
+      a.download = fileName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     };
-    panel.querySelector('#resetArch').onclick = () => { delete archState[st.slug]; showArch(st); };
+    panel.querySelector('#resetArch').onclick = () => { delete archState[st.slug]; clearSaved(st.slug); showArch(st); };
     return true;
   }
 
@@ -381,7 +428,8 @@ const hall = (() => {
       sel = slug;
       if (arch && showArch(st)) return;
       setMode(false);
-      document.querySelectorAll('#legend button').forEach(b => b.classList.toggle('on', b.dataset.f === st.c.force.id));
+      document.querySelectorAll('#legend [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === st.c.force.id));
+      document.querySelectorAll('#legend [data-z]').forEach(b => b.classList.toggle('on', b.dataset.z === slug));
       const dir = st.pos.clone().normalize();
       fly(st.pos.clone().sub(dir.multiplyScalar(4.2)).add(new THREE.Vector3(0, 2.6, 0)), st.pos.clone().add(new THREE.Vector3(0, 1.5, 0)));
       const p = document.getElementById('panel'); p.innerHTML = card(st); p.scrollTop = 0;
